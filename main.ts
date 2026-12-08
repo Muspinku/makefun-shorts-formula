@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const ENTRY =
-  "HOOK 0-2s: alarm 06:00, balance hidden, 'My AI farmed while I slept, look!' CAP: word-by-word, bold white, yellow $/time, low. BEATS 0-6 alarm,6-18 02:00/03:30/05:00,18-24 fail,24-30 balance+Q tomorrow. TOOLS: CapCut+Runway, ElevenLabs, 1080x1920/30fps. LOCKS: same 3 each ep.";
+  "HOOK 0-2s: alarm 06:00, balance hidden, 'My AI farmed while I slept, look!' CAP: word-by-word, bold white, yellow $/time, low. BEATS 0-6 alarm,6-18 02:00/03:30/05:00,18-24 fail=rehook,24-30 payoff+Q tomorrow. TOOLS: CapCut+Runway, ElevenLabs, 1080x1920/30fps. LOCKS: same 3/ep.";
 
 export const ENTRY_CAP = 280;
 
@@ -43,10 +43,38 @@ export function validateEntry(entry: string): void {
   if (!/[A-Za-z]/.test(entry)) {
     throw new Error("Entry must contain at least one letter.");
   }
+  if (/[^\x00-\x7F]/.test(entry)) {
+    throw new Error(
+      "Entry must be ASCII only so character count equals byte count.",
+    );
+  }
+  if (/  /.test(entry)) {
+    throw new Error("Entry must not contain double spaces.");
+  }
   for (const section of REQUIRED_SECTIONS) {
     if (!entry.includes(section)) {
       throw new Error(`Entry must contain the ${section} section.`);
     }
+  }
+  // Sections must appear in judge-brief order: hook, caption, beats,
+  // tools, then locks — so the formula reads as a rerunnable workflow.
+  let lastIndex = -1;
+  for (const section of REQUIRED_SECTIONS) {
+    const index = entry.indexOf(section);
+    if (index <= lastIndex) {
+      throw new Error(
+        `Sections must appear in order: ${REQUIRED_SECTIONS.join(" ")}.`,
+      );
+    }
+    lastIndex = index;
+  }
+  // Retention map must name its re-hook point and its loop payoff
+  // (judge criterion 4), not just list the beats.
+  if (!entry.includes("rehook")) {
+    throw new Error("Entry must name a re-hook point in the retention map.");
+  }
+  if (!entry.includes("payoff")) {
+    throw new Error("Entry must name the loop payoff in the final beat.");
   }
   // The example Short's beats must all be present: alarm, the three agent
   // timestamps, the failure beat, and the payoff + tomorrow question.
@@ -80,4 +108,6 @@ export function writeEntry(entry: string): string {
 }
 
 const outPath = writeEntry(ENTRY);
-console.log(`Wrote ${ENTRY.length} characters to ${outPath}`);
+console.log(
+  `Wrote ${ENTRY.length} characters (${Buffer.byteLength(ENTRY, "utf8")} bytes) to ${outPath}`,
+);

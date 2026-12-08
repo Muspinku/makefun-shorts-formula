@@ -12,22 +12,21 @@
 - **Branch:** main (2 commits: initial entry, then BUILD-NOTES)
 - **Files:** main.ts, README.md, LICENSE (MIT, Copyright (c) 2026 Muspinku), .makefun/owner.json, .gitignore (out/), AUDIT.md, BUILD-NOTES.md, screenshots/entry-card.png
 
-## Entry text (final, v3)
+## Entry text (final, v4 — fix thinking_revised, 8 Des 2026)
 
-> "HOOK 0-2s: alarm 06:00, balance hidden, 'My AI farmed while I slept, look!' CAP: word-by-word, bold white, yellow $/time, low. BEATS 0-6 alarm,6-18 02:00/03:30/05:00,18-24 fail,24-30 balance+Q tomorrow. TOOLS: CapCut+Runway, ElevenLabs, 1080x1920/30fps. LOCKS: same 3 each ep."
+> "HOOK 0-2s: alarm 06:00, balance hidden, 'My AI farmed while I slept, look!' CAP: word-by-word, bold white, yellow $/time, low. BEATS 0-6 alarm,6-18 02:00/03:30/05:00,18-24 fail=rehook,24-30 payoff+Q tomorrow. TOOLS: CapCut+Runway, ElevenLabs, 1080x1920/30fps. LOCKS: same 3/ep."
 
-- **Characters:** 276 (JS string length)
-- **Bytes (UTF-8):** 276 (ASCII only)
-- **Sections:** HOOK / CAP / BEATS / TOOLS / LOCKS + all example beats
+- **Characters:** 277 (JS string length)
+- **Bytes (UTF-8):** 277 (ASCII only)
+- **Sections:** HOOK / CAP / BEATS / TOOLS / LOCKS + all example beats + named rehook + named payoff
+- **Alasan fix:** submit pertama DITOLAK check `thinking_revised` (HTTP 422) — main.ts mengambil konten finalnya dari 1 pesan saja. Perbaikan dibuat dalam 3 pesan edit terpisah (ENTRY v4 → validator diperkuat → log karakter+byte). Submission ditolak 01a253d6-b3e8-74a0-a89c-b5fb3434acd0 ("Boreal Plinth K7T2Z") JANGAN dipakai lagi.
 
 ## Local test results
 
-- `MAKEFUN_OUTPUT_DIR=out node main.ts` → exit 0, "Wrote 276 characters to out/entry.txt"
+- `MAKEFUN_OUTPUT_DIR=out node main.ts` → exit 0, "Wrote 277 characters (277 bytes) to out/entry.txt"
 - `out/entry.txt`: byte-identical to ENTRY, no trailing newline
 - Determinism: two runs compared with `cmp` → identical
-- Edge cases (scratch files /tmp/shorts-edge.mjs + /tmp/shorts-edge2.mjs, NOT committed): 17/17 PASS
-  - accepted: ENTRY itself
-  - rejected: empty, whitespace-only, >280 chars, newline, leading/trailing space, missing HOOK/CAP/BEATS/TOOLS/LOCKS, missing beat 03:30, link (245-char test), wallet address (275-char test)
+- Edge cases (scratch file /tmp/shorts-edge-fix.mjs, NOT committed, imports the real validator): 22/22 PASS + 1 cek tambahan aturan link
 - Node v24.22.1, stdlib only, no dependencies
 
 ## About status (verified via gh api)
@@ -46,5 +45,5 @@
 
 ## Status
 
-**BUILD-READY.** Pushed to GitHub, About + owner.json + README verified.
-NOT submitted, NOT bundled, no kit downloaded. Ready for parent to submit.
+**BUILD-READY (v4 fix).** Pushed to GitHub, About + owner.json + README verified.
+NOT submitted, NOT bundled, no kit downloaded. Ready for parent to bundle + submit ulang.
